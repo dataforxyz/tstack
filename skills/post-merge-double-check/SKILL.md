@@ -20,8 +20,10 @@ merge. This skill is a required pre-merge gate when used by `full-send`.
    - A behavior check after the expected deploy and observation window. It
      verifies the deployed change using the direct signal identified above.
 3. Put the repository, PR URL, target branch, expected behavior, verification
-   instructions, and rescheduling rule in each follow-up. Record their IDs and
-   scheduled times. Confirm the scheduler accepted both tasks before merging.
+   instructions, rescheduling rule, and the check-in and settlement instructions
+   below in each follow-up. Identify the companion check and its planned time.
+   Record both task IDs and times. Confirm the scheduler accepted both tasks
+   before merging.
 
 Use the harness's durable scheduler, such as `schedule_task` in T3 Code. In T3
 Code, create separate one-time tasks bound to this thread so each check wakes
@@ -46,8 +48,20 @@ proceed.
   requires the user's input. Report failures and evidence plainly; a scheduled
   check by itself is not proof that the change works.
 
-## Report
+## Check in and settle
 
-Include the PR and merge commit, each check's scheduled time and result, the
-evidence for the behavior check, and any remaining blocker. If a check could
-not be completed, say what prevented it and whether another follow-up is set.
+At each check-in, report the PR and merge commit when known, the scheduled
+time and result, and the evidence observed. State any remaining blockers
+explicitly, including what they prevent. Say whether another check is
+scheduled and when.
+
+- If work remains, recommend the next concrete action and say who can take
+  it. Take authorized actions that can be completed during the check-in.
+- If progress requires a user decision or missing information, use T3's
+  structured question system when available. Give the recommended answer
+  and the reason for it. Continue independent work while awaiting the answer.
+- When both checks are complete and no follow-up, blocker, or user decision
+  remains, say that no further action is needed. In T3 Code, call
+  `t3_thread_organize` with `action: "settle"` for the check-in thread as the
+  last tool call, then report the result. Keep the thread open while a
+  companion check or retry is pending or a blocker remains.
